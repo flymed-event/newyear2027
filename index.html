@@ -23,7 +23,7 @@ header{text-align:center}.by{display:inline-block;background:#fff;color:#0A2A4A;
 form{background:#fff;color:#0A2A4A;border-radius:20px;padding:22px 20px;margin-top:14px;display:grid;gap:14px}
 form h2{font-size:22px}label{display:grid;gap:4px;font-weight:700}
 input[type=text],input[type=tel]{width:100%;min-height:48px;border:1.5px solid #7D93A8;border-radius:10px;padding:8px 12px;background:#fff;color:#0A2A4A;font-weight:400}
-#pre{margin-top:18px}
+#pre{margin-top:18px}#pre small{font-size:14px;font-weight:400}#ag{font-weight:700;color:#B93A0C}.rule{text-align:center;font-size:14px;margin-top:18px;text-wrap:balance}
 fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}legend{font-weight:700;padding:0 0 6px}.r{display:flex;gap:10px;align-items:center;font-weight:400;min-height:44px}.r input{width:20px;height:20px;flex:none}
 form button{border:0;border-radius:12px;background:#0E6BB5;color:#fff;font-weight:700}form button:disabled{background:#6B7C8D}
 form small{font-size:14px;color:#4A5B6C}#fe{color:#B3261E;font-weight:700}
@@ -33,9 +33,9 @@ form small{font-size:14px;color:#4A5B6C}#fe{color:#B3261E;font-weight:700}
 <header><div class="by">飛資得醫學-醫路通</div><h1>新年快樂</h1><p>🎁 三個禮物一次到位，<br>立即獲得全家 100 元禮券！</p></header>
 <section class="m" id="m"><div class="sign">2027 新年拉霸</div>
 <div class="reels" aria-hidden="true"><div class="reel"><div></div></div><div class="reel"><div></div></div><div class="reel"><div></div></div></div>
-<label id="pre" hidden>手機號碼<input type="tel" id="ptel" maxlength="10" inputmode="numeric" autocomplete="tel" placeholder="0912345678"></label>
+<label id="pre" hidden>手機號碼<input type="tel" id="ptel" maxlength="10" inputmode="numeric" autocomplete="tel" placeholder="0912345678"><small>每支號碼限抽一次，中獎後請用同一支號碼領獎</small></label>
 <button id="go" disabled>載入中</button><p class="lim">共 10 名，送完為止，1/14 截止</p></section>
-<section id="msg" aria-live="polite"><h2 id="mt">載入中</h2><p id="mp">請稍候</p></section>
+<section id="msg" aria-live="polite"><p id="ag" hidden>這支號碼已經抽過，以下是您的抽獎結果</p><h2 id="mt">載入中</h2><p id="mp">請稍候</p></section>
 <form id="f" hidden><h2>填寫領獎資料</h2>
 <label>機構<input type="text" id="org" required maxlength="60" placeholder="例：○○醫院"></label>
 <label>單位<input type="text" id="unit" required maxlength="60" placeholder="例：藥劑科"></label>
@@ -45,6 +45,7 @@ form small{font-size:14px;color:#4A5B6C}#fe{color:#B3261E;font-weight:700}
 <label id="al" hidden>寄送地址<input type="text" id="addr" maxlength="120" autocomplete="street-address"></label>
 <p id="fe" role="alert" hidden></p>
 <button id="send">送出領獎資料</button><small>姓名與手機僅用於領獎聯繫，機構與單位用於提供後續服務。如需更正或刪除資料，請在 LINE 留言告訴我們。</small></form>
+<p class="rule">每人限抽一次、限領一份；資料不實或重複參加者，主辦單位得取消領獎資格。</p>
 </main>
 <script>
 // 部署 Apps Script 後，把 /exec 結尾的網址貼在引號中間
@@ -72,13 +73,14 @@ const DEV=device();
 
 // 用 text/plain 送出，Apps Script 才不會被瀏覽器的跨網域預檢擋下。重送安全：後台會回傳原結果
 async function call(body){
+ const t0=Date.now(),more=i=>i<6&&Date.now()-t0<70000;
  for(let i=0;;i++){
   const c=new AbortController(),t=setTimeout(()=>c.abort(),35000);
   try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({device:DEV,...body}),signal:c.signal});
-   const j=await r.json();if(j.error!=='busy'&&j.error!=='server')return j;if(i>=2)return j}
-  catch(e){if(i>=2)return{error:'net'}}
+   const j=await r.json();if(j.error!=='busy'&&j.error!=='server')return{...j,retried:i>0};if(!more(i))return j}
+  catch(e){if(!more(i))return{error:'net'}}
   finally{clearTimeout(t)}
-  await new Promise(r=>setTimeout(r,800*(i+1)+rnd(700)))}}
+  await new Promise(r=>setTimeout(r,1000*(i+1)+rnd(2000)))}}
 
 const TEXT={
  ready:['每人一次機會','按下「立即抽獎」，馬上知道結果。','立即抽獎'],
@@ -92,11 +94,11 @@ const TEXT={
  before:['活動還沒開始','1/5 上午 10 點開始，到時候再來試手氣！','尚未開始'],
  paused:['活動暫停中','請稍後再回來看看。','暫停中'],
  net:['連線不太順','請確認網路後再按一次，不會影響您的抽獎機會。','再試一次'],
- spin:['開獎中','好運正在路上','開獎中'],
+ spin:['開獎中','人多時請稍候約 1 分鐘，請不要關閉頁面','開獎中'],
  load:['載入中','請稍候','載入中'],
  setup:['活動準備中','請稍後再回來看看。','準備中']};
-let needTel=false,view='load';
-function ui(v){view=v;const [a,b,c]=TEXT[v];$('mt').textContent=a;$('mp').textContent=b;$('go').textContent=c;
+let needTel=false,view='load',failed=false;
+function ui(v,again){view=v;$('ag').hidden=!again;const [a,b,c]=TEXT[v];$('mt').textContent=a;$('mp').textContent=b;$('go').textContent=c;
  $('go').disabled=v!=='ready'&&v!=='net';$('m').classList.toggle('win',v==='win');$('f').hidden=v!=='win';
  $('pre').hidden=!needTel||!(v==='ready'||v==='net')}
 const viewOf=r=>r.error||!r.status?'net':r.status==='claimed'?r.way:TEXT[r.status]?r.status:'net';
@@ -120,8 +122,10 @@ $('go').onclick=async()=>{
  const q={action:'draw'};
  if(needTel){q.tel=$('ptel').value.trim();if(!/^09\d{8}$/.test(q.tel)){$('mt').textContent='請先輸入手機號碼';$('mp').textContent='09 開頭的 10 位數字';$('ptel').focus();return}}
  ui('spin');idle();const r=await call(q),v=viewOf(r);
- if(v==='win'||v==='lose')await spin(v==='win'?G:miss());else{strips.forEach(e=>e.getAnimations().forEach(x=>x.cancel()));rest(v)}
- ui(v)};
+ // 斷線重試時後台也會說抽過，那是這次抽的，不算重複
+ const again=!!r.again&&!r.retried&&!failed;failed=v==='net';if(v==='win')$('tel').value=q.tel||'';
+ if((v==='win'||v==='lose')&&!again)await spin(v==='win'?G:miss());else{strips.forEach(e=>e.getAnimations().forEach(x=>x.cancel()));rest(v)}
+ ui(v,again)};
 function way(){const p=$('w2').checked;$('al').hidden=!p;$('addr').required=p}
 $('w1').onchange=$('w2').onchange=way;
 const ERR={duptel:'這個手機號碼已經領過獎，每人限領一份。',telmismatch:'請填寫抽獎時輸入的手機號碼。',form:'資料沒有填完整，請再檢查一次。',claimclosed:'領獎期限已過，請在 LINE 留言告訴我們。',notwinner:'找不到中獎紀錄，請在 LINE 留言告訴我們。'};
