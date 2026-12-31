@@ -23,7 +23,7 @@ header{text-align:center}.by{display:inline-block;background:#fff;color:#0A2A4A;
 form{background:#fff;color:#0A2A4A;border-radius:20px;padding:22px 20px;margin-top:14px;display:grid;gap:14px}
 form h2{font-size:22px}label{display:grid;gap:4px;font-weight:700}
 input[type=text],input[type=tel]{width:100%;min-height:48px;border:1.5px solid #7D93A8;border-radius:10px;padding:8px 12px;background:#fff;color:#0A2A4A;font-weight:400}
-#pre{margin-top:18px}#pre small{font-size:14px;font-weight:400}#ag{font-weight:700;color:#B93A0C}.rule{font-size:14px;margin-top:22px}.rule h2{font-size:16px;text-align:center}.rule ol{margin:8px 0 0;padding-left:20px;display:grid;gap:6px}
+#pre{margin-top:18px}#pre small{font-size:14px;font-weight:400}#ag{font-weight:700;color:#B93A0C}.rule{font-size:14px;margin-top:36px}.rule h2{font-size:16px;text-align:center}.rule ol{margin:8px 0 0;padding-left:20px;display:grid;gap:6px}
 fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}legend{font-weight:700;padding:0 0 6px}.r{display:flex;gap:10px;align-items:center;font-weight:400;min-height:44px}.r input{width:20px;height:20px;flex:none}
 form button{border:0;border-radius:12px;background:#0E6BB5;color:#fff;font-weight:700}form button:disabled{background:#6B7C8D}
 form small{font-size:14px;color:#4A5B6C}#fe{color:#B3261E;font-weight:700}
@@ -35,7 +35,7 @@ form small{font-size:14px;color:#4A5B6C}#fe{color:#B3261E;font-weight:700}
 <div class="reels" aria-hidden="true"><div class="reel"><div></div></div><div class="reel"><div></div></div><div class="reel"><div></div></div></div>
 <label id="pre" hidden>手機號碼<input type="tel" id="ptel" maxlength="10" inputmode="numeric" autocomplete="tel" placeholder="0912345678"><small>每支號碼限抽一次，中獎後請用同一支號碼領獎</small></label>
 <button id="go" disabled>載入中</button><p class="lim">共 10 名，送完為止<br>活動時間至 2027/1/14（四）23:59 止</p></section>
-<section id="msg" aria-live="polite"><p id="ag" hidden>這支號碼已經抽過，以下是您的抽獎結果</p><h2 id="mt">載入中</h2><p id="mp">請稍候</p></section>
+<section id="msg" aria-live="polite" hidden><p id="ag" hidden>這支號碼已經抽過，以下是您的抽獎結果</p><h2 id="mt">載入中</h2><p id="mp">請稍候</p></section>
 <form id="f" hidden><h2>填寫領獎資料</h2>
 <label>機構<input type="text" id="org" required maxlength="60" placeholder="例：○○醫院"></label>
 <label>單位<input type="text" id="unit" required maxlength="60" placeholder="例：藥劑科"></label>
@@ -98,7 +98,7 @@ const TEXT={
  load:['載入中','請稍候','載入中'],
  setup:['活動準備中','請稍後再回來看看。','準備中']};
 let needTel=false,view='load',failed=false;
-function ui(v,again){view=v;$('ag').hidden=!again;const [a,b,c]=TEXT[v];$('mt').textContent=a;$('mp').textContent=b;$('go').textContent=c;
+function ui(v,again){view=v;$('msg').hidden=v==='ready'||v==='load';$('ag').hidden=!again;const [a,b,c]=TEXT[v];$('mt').textContent=a;$('mp').textContent=b;$('go').textContent=c;
  $('go').disabled=v!=='ready'&&v!=='net';$('m').classList.toggle('win',v==='win');$('f').hidden=v!=='win';
  $('pre').hidden=!needTel||!(v==='ready'||v==='net')}
 const viewOf=r=>r.error||!r.status?'net':r.status==='claimed'?r.way:TEXT[r.status]?r.status:'net';
@@ -120,7 +120,7 @@ function idle(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
 async function load(){ui('load');const r=await call({action:'state'});needTel=!!r.needTel;const v=viewOf(r);rest(v);ui(v)}
 $('go').onclick=async()=>{
  const q={action:'draw'};
- if(needTel){q.tel=$('ptel').value.trim();if(!/^09\d{8}$/.test(q.tel)){$('mt').textContent='請先輸入手機號碼';$('mp').textContent='09 開頭的 10 位數字';$('ptel').focus();return}}
+ if(needTel){q.tel=$('ptel').value.trim();if(!/^09\d{8}$/.test(q.tel)){$('msg').hidden=false;$('mt').textContent='請先輸入手機號碼';$('mp').textContent='09 開頭的 10 位數字';$('ptel').focus();return}}
  ui('spin');idle();const r=await call(q),v=viewOf(r);
  // 斷線重試時後台也會說抽過，那是這次抽的，不算重複
  const again=!!r.again&&!r.retried&&!failed;failed=v==='net';if(v==='win')$('tel').value=q.tel||'';
