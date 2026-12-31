@@ -31,7 +31,7 @@ form small{font-size:14px;color:#4A5B6C}#fe{color:#B3261E;font-weight:700}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <main class="w">
-<header><div class="by">飛資得醫學-醫路通</div><h1>新年快樂</h1><p>三個圖案一樣即中獎！</p><ul class="pz"><li><i id="i1"></i><b>Ovid 充電滑鼠墊</b></li><li><i id="i2"></i><b>全家 100 元禮券<small>任一種三個相同</small></b></li></ul></header>
+<header><div class="by">飛資得醫學-醫路通</div><h1>新年快樂</h1><p>三個圖案一樣即中獎！</p><ul class="pz"><li><i id="i1"></i><b>充電滑鼠墊</b></li><li><i id="i2"></i><b>全家 100 元禮券<small>任一種三個相同</small></b></li></ul></header>
 <section class="m" id="m"><div class="sign">2027 新年拉霸</div>
 <div class="reels" aria-hidden="true"><div class="reel"><div></div></div><div class="reel"><div></div></div><div class="reel"><div></div></div></div>
 <label id="pre" hidden>手機號碼<input type="tel" id="ptel" maxlength="10" inputmode="numeric" autocomplete="tel" placeholder="0912345678"><small>每支號碼限抽一次<br>中獎者的手機號碼僅用於領獎聯繫</small></label>
@@ -42,7 +42,7 @@ form small{font-size:14px;color:#4A5B6C}#fe{color:#B3261E;font-weight:700}
 <label>單位<input type="text" id="unit" required maxlength="60" placeholder="例：藥劑科"></label>
 <label>姓名<input type="text" id="name" required maxlength="30" autocomplete="name"></label>
 <label>手機<input type="tel" id="tel" required pattern="09[0-9]{8}" title="請輸入 09 開頭的 10 位數字" maxlength="10" inputmode="numeric" autocomplete="tel" placeholder="0912345678"></label>
-<fieldset><legend>領取方式</legend><label class="r"><input type="radio" name="way" id="w1" checked>機構圖書館領取</label><label class="r"><input type="radio" name="way" id="w2">郵寄（機構未設圖書館，或無法到館領取）</label></fieldset>
+<fieldset><legend>領取方式</legend><label class="r"><input type="radio" name="way" id="w1" checked>機構圖書館領取</label><label class="r"><input type="radio" name="way" id="w2"><span>郵寄（機構未設圖書館，<br>或無法到館領取）</span></label></fieldset>
 <label id="al" hidden>寄送地址<input type="text" id="addr" maxlength="120" autocomplete="street-address"></label>
 <p id="fe" role="alert" hidden></p>
 <button id="send">送出領獎資料</button><small>姓名與手機僅用於領獎聯繫，機構與單位用於提供後續服務。如需更正或刪除資料，請在 LINE 留言告訴我們。</small></form></div>
@@ -107,7 +107,7 @@ const viewOf=r=>r.error||!r.status?'net':r.status==='claimed'?r.way:TEXT[r.statu
 const strips=[...document.querySelectorAll('.reel>div')],cell=k=>`<div class="cell">${ICONS[k]}</div>`;
 const show=a=>strips.forEach((e,i)=>{e.style.transition='none';e.style.transform='none';e.innerHTML=cell(a[i])});
 // 三個禮物是滑鼠墊，其他三個相同是禮券。同一支手機每次看到的圖案都一樣
-const G=()=>Array(3).fill(prize==='pad'?'gift':['stethoscope','pill','heart','book'][DEV.charCodeAt(0)%4]),take=r=>{if(r.prize)prize=r.prize;$('pn').textContent=prize==='pad'?'Ovid 充電滑鼠墊！':'全家 100 元禮券！'},rest=v=>show(['win','library','mail','expired'].includes(v)?G():v==='lose'?['pill','gift','book']:['gift','stethoscope','pill']);
+const G=()=>Array(3).fill(prize==='pad'?'gift':['stethoscope','pill','heart','book'][DEV.charCodeAt(0)%4]),take=r=>{if(r.prize)prize=r.prize;$('pn').textContent=prize==='pad'?'充電滑鼠墊！':'全家 100 元禮券！'},rest=v=>show(['win','library','mail','expired'].includes(v)?G():v==='lose'?['pill','gift','book']:['gift','stethoscope','pill']);
 function miss(){let a;do a=[0,1,2].map(()=>K[rnd(K.length)]);while(a[0]===a[1]&&a[1]===a[2]);return a}
 function spin(a){if(matchMedia('(prefers-reduced-motion:reduce)').matches){show(a);return Promise.resolve()}
  strips.forEach((e,i)=>{const n=16+i*6,keep=e.firstElementChild.outerHTML;e.getAnimations().forEach(x=>x.cancel());e.style.transition='none';e.style.transform='none';
