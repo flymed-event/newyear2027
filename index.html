@@ -10,7 +10,8 @@ h1,h2,p{margin:0}button,input{font:inherit}button{cursor:pointer;min-height:48px
 .w{max-width:520px;margin:auto;padding:28px 18px}
 header{text-align:center}.by{display:inline-block;background:#fff;color:#0A2A4A;font-weight:700;border-radius:99px;padding:3px 16px;margin-bottom:12px}
 .lim{text-align:center;margin-top:18px}h1{font-size:40px;line-height:1.1;font-weight:800}header p{margin-top:8px;font-size:18px}
-.m{margin-top:22px;background:#0A2A4A;border-radius:30px;padding:20px 18px 22px;box-shadow:0 14px 0 #084B82}
+.pz{list-style:none;margin:12px auto 0;padding:0;display:grid;gap:8px;max-width:340px}.pz li{display:flex;align-items:center;gap:12px;background:#fff;color:#0A2A4A;border-radius:12px;padding:6px 12px;text-align:left}.pz i{display:flex;gap:4px;width:112px;flex:none;justify-content:center}.pz b{line-height:1.3}.pz small{display:block;font-size:13px;font-weight:400}.pz svg{width:25px;height:25px}
+.m{margin-top:18px;background:#0A2A4A;border-radius:30px;padding:20px 18px 22px;box-shadow:0 14px 0 #084B82}
 .sign{text-align:center;font-weight:800;font-size:22px;color:#FFC24B;padding-bottom:12px}
 .reels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;background:#FFC24B;padding:10px;border-radius:20px}
 .reel{height:124px;overflow:hidden;border-radius:12px;background:#fff;box-shadow:inset 0 10px 14px -8px #0006,inset 0 -10px 14px -8px #0006}
@@ -30,13 +31,13 @@ form small{font-size:14px;color:#4A5B6C}#fe{color:#B3261E;font-weight:700}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <main class="w">
-<header><div class="by">飛資得醫學-醫路通</div><h1>新年快樂</h1><p>🎁 三個禮物一次到位，<br>即可獲得全家 100 元禮券！</p></header>
+<header><div class="by">飛資得醫學-醫路通</div><h1>新年快樂</h1><p>三個圖案一樣就中獎！</p><ul class="pz"><li><i id="i1"></i><b>Ovid 充電滑鼠墊</b></li><li><i id="i2"></i><b>全家 100 元禮券<small>任一種三個相同</small></b></li></ul></header>
 <section class="m" id="m"><div class="sign">2027 新年拉霸</div>
 <div class="reels" aria-hidden="true"><div class="reel"><div></div></div><div class="reel"><div></div></div><div class="reel"><div></div></div></div>
 <label id="pre" hidden>手機號碼<input type="tel" id="ptel" maxlength="10" inputmode="numeric" autocomplete="tel" placeholder="0912345678"><small>每支號碼限抽一次<br>中獎者的手機號碼僅用於領獎聯繫</small></label>
-<button id="go" disabled>載入中</button><p class="lim">共 10 名，送完為止<br>活動時間至 2027/1/14（四）23:59 止</p></section>
+<button id="go" disabled>載入中</button><p class="lim">兩種獎品各 10 名，送完為止<br>活動時間至 2027/1/14（四）23:59 止</p></section>
 <section id="msg" aria-live="polite" hidden><p id="ag" hidden>這支號碼已經抽過，以下是您的抽獎結果</p><h2 id="mt">載入中</h2><p id="mp">請稍候</p><button id="open" hidden>填寫領獎資料</button></section>
-<div id="pop" role="dialog" aria-modal="true" aria-labelledby="pt" hidden><form id="f"><h2 id="pt" tabindex="-1">🎉 恭喜中獎！</h2><p class="pw">恭喜您獲得全家 100 元禮券！<br><b>請填寫資料確認領取方式，</b><span>後續將為您安排圖書館親領或郵寄。</span></p>
+<div id="pop" role="dialog" aria-modal="true" aria-labelledby="pt" hidden><form id="f"><h2 id="pt" tabindex="-1">🎉 恭喜中獎！</h2><p class="pw">恭喜您獲得 <b id="pn"></b><br><b>請填寫資料確認領取方式，</b><span>後續將為您安排圖書館親領或郵寄。</span></p>
 <label>機構<input type="text" id="org" required maxlength="60" placeholder="例：○○醫院"></label>
 <label>單位<input type="text" id="unit" required maxlength="60" placeholder="例：藥劑科"></label>
 <label>姓名<input type="text" id="name" required maxlength="30" autocomplete="name"></label>
@@ -87,7 +88,7 @@ const TEXT={
  win:['恭喜中獎！','請在 1/18 前填寫領獎資料，逾期無法領獎。','您已抽過'],
  lose:['謝謝參與！','祝您新的一年好運滿滿、事事順心~','您已抽過'],
  library:['已收到領獎資料','將於 2–3 週內通知您到圖\u2060書\u2060館簽收領取，謝謝您！','您已抽過'],
- mail:['已收到領獎資料','禮券將於 2–3 週內寄出。收到後請填寫簽收單，拍\u2060照用 LINE 回傳，謝謝您！','您已抽過'],
+ mail:['已收到領獎資料','獎品將於 2–3 週內寄出。收到後請填寫簽收單，拍\u2060照用 LINE 回傳，謝謝您！','您已抽過'],
  expired:['領獎期限已過','如有疑問，請在 LINE 留言告訴我們。','您已抽過'],
  soldout:['獎品已全數送出','謝謝您的支持，祝您新年快樂！','抽獎已結束'],
  ended:['活動已結束','謝謝您的支持，祝您新年快樂！','抽獎已結束'],
@@ -97,7 +98,7 @@ const TEXT={
  spin:['開獎中','人多時請稍候約 1 分鐘，請不要關閉頁面','開獎中'],
  load:['載入中','請稍候','載入中'],
  setup:['活動準備中','請稍後再回來看看。','準備中']};
-let needTel=false,view='load',failed=false;
+let needTel=false,view='load',failed=false,prize='gift';
 function ui(v,again){view=v;$('msg').hidden=v==='ready'||v==='load';$('ag').hidden=!again;const [a,b,c]=TEXT[v];$('mt').textContent=a;$('mp').textContent=b;$('go').textContent=c;
  $('go').disabled=v!=='ready'&&v!=='net';$('m').classList.toggle('win',v==='win');$('open').hidden=v!=='win';pop(v==='win');
  $('pre').hidden=!needTel||!(v==='ready'||v==='net')}
@@ -105,7 +106,8 @@ const viewOf=r=>r.error||!r.status?'net':r.status==='claimed'?r.way:TEXT[r.statu
 
 const strips=[...document.querySelectorAll('.reel>div')],cell=k=>`<div class="cell">${ICONS[k]}</div>`;
 const show=a=>strips.forEach((e,i)=>{e.style.transition='none';e.style.transform='none';e.innerHTML=cell(a[i])});
-const G=['gift','gift','gift'],rest=v=>show(['win','library','mail','expired'].includes(v)?G:v==='lose'?['pill','gift','book']:['gift','stethoscope','pill']);
+// 三個禮物是滑鼠墊，其他三個相同是禮券。同一支手機每次看到的圖案都一樣
+const G=()=>Array(3).fill(prize==='pad'?'gift':['stethoscope','pill','heart','book'][DEV.charCodeAt(0)%4]),take=r=>{if(r.prize)prize=r.prize;$('pn').textContent=prize==='pad'?'Ovid 充電滑鼠墊！':'全家 100 元禮券！'},rest=v=>show(['win','library','mail','expired'].includes(v)?G():v==='lose'?['pill','gift','book']:['gift','stethoscope','pill']);
 function miss(){let a;do a=[0,1,2].map(()=>K[rnd(K.length)]);while(a[0]===a[1]&&a[1]===a[2]);return a}
 function spin(a){if(matchMedia('(prefers-reduced-motion:reduce)').matches){show(a);return Promise.resolve()}
  strips.forEach((e,i)=>{const n=16+i*6,keep=e.firstElementChild.outerHTML;e.getAnimations().forEach(x=>x.cancel());e.style.transition='none';e.style.transform='none';
@@ -117,14 +119,14 @@ function idle(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
  strips.forEach((e,i)=>{const s=Array.from({length:6},()=>cell(K[rnd(K.length)]));e.style.transition='none';e.style.transform='none';e.innerHTML=s.join('')+s[0];
   e.animate([{transform:'translateY(-744px)'},{transform:'translateY(0)'}].reverse(),{duration:520+i*60,iterations:Infinity})})}
 
-async function load(){ui('load');const r=await call({action:'state'});needTel=!!r.needTel;const v=viewOf(r);rest(v);ui(v)}
+async function load(){ui('load');const r=await call({action:'state'});needTel=!!r.needTel;take(r);const v=viewOf(r);rest(v);ui(v)}
 $('go').onclick=async()=>{
  const q={action:'draw'};
  if(needTel){q.tel=$('ptel').value.trim();if(!/^09\d{8}$/.test(q.tel)){$('msg').hidden=false;$('mt').textContent='請先輸入手機號碼';$('mp').textContent='09 開頭的 10 位數字';$('ptel').focus();return}}
- ui('spin');idle();const r=await call(q),v=viewOf(r);
+ ui('spin');idle();const r=await call(q),v=viewOf(r);take(r);
  // 斷線重試時後台也會說抽過，那是這次抽的，不算重複
  const again=!!r.again&&!r.retried&&!failed;failed=v==='net';if(v==='win')$('tel').value=q.tel||'';
- if((v==='win'||v==='lose')&&!again){await spin(v==='win'?G:miss());if(v==='win'){$('m').classList.add('win');await new Promise(r=>setTimeout(r,1200))}}else{strips.forEach(e=>e.getAnimations().forEach(x=>x.cancel()));rest(v)}
+ if((v==='win'||v==='lose')&&!again){await spin(v==='win'?G():miss());if(v==='win'){$('m').classList.add('win');await new Promise(r=>setTimeout(r,1200))}}else{strips.forEach(e=>e.getAnimations().forEach(x=>x.cancel()));rest(v)}
  ui(v,again)};
 function pop(on){$('pop').hidden=!on;document.documentElement.style.overflow=on?'hidden':'';if(on){$('pop').scrollTop=0;$('pt').focus()}} $('open').onclick=()=>pop(true);function way(){const p=$('w2').checked;$('al').hidden=!p;$('addr').required=p}
 $('w1').onchange=$('w2').onchange=way;
@@ -134,6 +136,6 @@ $('f').onsubmit=async e=>{e.preventDefault();$('fe').hidden=true;$('send').disab
  const r=await call({action:'claim',form});$('send').disabled=false;$('send').textContent='送出領獎資料';
  if(r.status==='claimed'){$('f').reset();way();ui(viewOf(r));$('msg').scrollIntoView({block:'center'})}
  else{$('fe').textContent=ERR[r.error]||'還沒送出成功，請再按一次。';$('fe').hidden=false}};
-way();rest('load');
+$('i1').innerHTML=ICONS.gift.repeat(3);$('i2').innerHTML=ICONS.stethoscope+ICONS.pill+ICONS.heart+ICONS.book;take({});way();rest('load');
 API_URL?load():ui('setup');
 </script></body></html>
